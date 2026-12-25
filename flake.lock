@@ -13,11 +13,11 @@
         "rev": "6341415eda89a85cc3a67ce1e6fa849d9135b2ae",
         "revCount": 84,
         "type": "git",
-        "url": "https://git.corbet.ch/corbet-nix/nixboot-corbet-ch.git"
+        "url": "https://git.corbet.ch/corbet-nix/nixboot.git"
       },
       "original": {
         "type": "git",
-        "url": "https://git.corbet.ch/corbet-nix/nixboot-corbet-ch.git"
+        "url": "https://git.corbet.ch/corbet-nix/nixboot.git"
       }
     },
     "nixpkgs": {

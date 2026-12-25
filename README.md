@@ -9,7 +9,7 @@ and a set of headless-VM recovery mechanisms.
 
 The split of responsibilities is stated in the module headers:
 `modules/boot-hybrid.nix` does not implement boot logic; it configures
-[nixboot](https://git.corbet.ch/corbet-nix/nixboot-corbet-ch), which owns the
+[nixboot](https://git.corbet.ch/corbet-nix/nixboot), which owns the
 loader policy. Delivery logic (update triggers, signed targets, receivers,
 activation, rollback, image upload) is not part of this repository; the
 source comments record that `pull-update.nix` and the delivery half of
@@ -267,7 +267,7 @@ corresponding `enable` option.
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixvps.url = "git+https://git.corbet.ch/corbet-nix/nixvps-corbet-ch.git";
+    nixvps.url = "git+https://git.corbet.ch/corbet-nix/nixvps.git";
   };
 
   outputs = { self, nixpkgs, nixvps }: {
@@ -466,7 +466,7 @@ repository that lists nixvps as a flake input. nixdeploy is named in the
 module comments as the owner of delivery but is not a flake input here.
 
 Memory-pressure tuning is out of scope: `modules/nano.nix` refers to
-[nixram](https://git.corbet.ch/corbet-nix/nixram-corbet-ch) as the project that
+[nixram](https://git.corbet.ch/corbet-nix/nixram) as the project that
 owns zram, zswap and OOM policy, and expects `services.nixram.mode = "zram"`
 to be set by the consuming configuration.
 

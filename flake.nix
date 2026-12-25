@@ -7,7 +7,7 @@
 
     # Boot policy lives in the nixboot plane repo; nixvps only invokes it (modules/boot-hybrid.nix).
     nixboot = {
-      url = "git+https://git.corbet.ch/corbet-nix/nixboot-corbet-ch.git";
+      url = "git+https://git.corbet.ch/corbet-nix/nixboot.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

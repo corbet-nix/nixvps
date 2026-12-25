@@ -17,7 +17,7 @@
 #   This module does NOT do RAM-pressure *tuning*. There is no zram
 #   percentage/algorithm choice here, no zswap, no oomd policy, no memory
 #   ladder. That work belongs to the sibling nixram project
-#   (https://github.com/corbet-nix/nixram-corbet-ch) — nixram decides
+#   (https://github.com/corbet-nix/nixram) — nixram decides
 #   HOW MUCH memory pressure relief to apply and how aggressively;
 #   `nano.nix` only makes sure the box has the *structural* room for that
 #   tuning to matter in the first place. No exception for zram either --
