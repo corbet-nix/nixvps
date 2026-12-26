@@ -7,8 +7,8 @@ exec 2>&1
 : "${CI_REPOSITORY_URL:?Missing canonical repository identity}"
 : "${CHECKS:?Missing declared check selection}"
 case "$CHECKS" in
-  "native,eval,list"|"native,list"|all-systems) ;;
-  *) echo "CHECKS must be 'native,eval,list', 'native,list' or 'all-systems', got: $CHECKS" >&2; exit 2 ;;
+  "native,eval,list,on-demand"|"native,list,on-demand"|all-systems,on-demand) ;;
+  *) echo "CHECKS must be 'native,eval,list,on-demand', 'native,list,on-demand' or 'all-systems,on-demand', got: $CHECKS" >&2; exit 2 ;;
 esac
 cache_root=${CI_CACHE_ROOT:-${CARGO_HOME:-}}
 [[ $cache_root = /* ]] || { echo 'An absolute persistent CI_CACHE_ROOT or CARGO_HOME is required' >&2; exit 2; }
@@ -43,18 +43,7 @@ nix --version
 moon --version
 proto --version
 nix flake metadata --no-update-lock-file
-trap 'bash .ci/not-run.sh' EXIT
 for check in ${CHECKS//,/ }; do
   "$CCID_BIN" cached --repo "$PWD" --check "$check"
   test -s ".ccid/results/$check.jsonl"
 done
-
-# The tests on demand are not built here, but each still has to evaluate. One nix process each: all in one take too much memory.
-names=$(nix eval --no-update-lock-file --raw .#lib.checkSets.on-demand --apply toString)
-broken=
-for name in $names; do
-  echo "evaluating $name (not built)"
-  nix eval --no-update-lock-file --raw ".#$name.drvPath" || broken+=" $name"
-  echo
-done
-[ -z "$broken" ] || { echo "tests on demand that no longer evaluate:$broken" >&2; exit 1; }

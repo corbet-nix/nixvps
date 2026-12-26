@@ -21,12 +21,17 @@ mode = "all-systems"
 
 # Pre-existing nix checks above preserved verbatim; Crow job wiring appended below.
 
+[checks.on-demand]
+kind = "commands"
+commands = [["bash", ".ci/on-demand.sh"]]
+cache = false
+
 [render]
 render_schema = 2
 [jobs.verify]
 scheduler = "forgejo"
 runs_on = "linux"
-checks = ["native", "list"]
+checks = ["native", "list", "on-demand"]
 workflow = "ci"
 command = ["bash", ".ci/run-cached.sh"]
 
@@ -35,7 +40,7 @@ command = ["bash", ".ci/run-cached.sh"]
 [jobs.heavy]
 scheduler = "forgejo"
 runs_on = "linux"
-checks = ["all-systems"]
+checks = ["all-systems", "on-demand"]
 workflow = "heavy"
 command = ["bash", ".ci/run-cached.sh"]
 events = ["manual"]
