@@ -171,6 +171,34 @@ let
     }
   );
 
+  # 4. A machine watcher beside the cluster watchdog, and one switched off.
+  watcher = {
+    enable = true;
+    package = dummyCnwd;
+    user = "cnwd-test";
+    home = "/var/lib/example-cnwd";
+    machines = [
+      {
+        name = "box-a";
+        probes = [ "192.0.2.20:22" ];
+        reset = [ "example-cli" "reset" "box-a" ];
+      }
+    ];
+    witnesses = [ "192.0.2.1:443" ];
+    thresholds.reset_timeout = 60;
+    extraEnvironment.EXAMPLE_FLAG = "2";
+  };
+  watchedCfg = evalConfig (
+    lib.recursiveUpdate enabledBase { nixvps.cnwd.machineWatchers.box-watchdog = watcher; }
+  );
+  watcherSvc = watchedCfg.systemd.services.box-watchdog;
+  offCfg = evalConfig {
+    nixvps.cnwd.machineWatchers.box-watchdog = watcher // { enable = false; };
+  };
+  noWitnessCfg = evalConfig {
+    nixvps.cnwd.machineWatchers.box-watchdog = watcher // { witnesses = [ ]; };
+  };
+
   evalBadThresholds = builtins.tryEval (
     builtins.seq badThresholdsCfg.system.build.toplevel.drvPath true
   );
@@ -220,6 +248,18 @@ assert tmr.wantedBy == [ "timers.target" ];
 assert tmr.timerConfig.OnCalendar == "*:0/5";
 assert tmr.timerConfig.RandomizedDelaySec == "30s";
 assert tmr.timerConfig.Persistent == false;
+
+# Machine watchers
+assert failedAssertions watchedCfg == [ ];
+assert watcherSvc.serviceConfig.StateDirectory == "box-watchdog";
+assert watcherSvc.environment.EXAMPLE_FLAG == "2";
+assert watcherSvc.restartIfChanged == false;
+assert watchedCfg.systemd.timers.box-watchdog.timerConfig.OnCalendar == "*:0/5";
+# the cluster watchdog is the same unit with a watcher beside it
+assert watchedCfg.systemd.services.${customName}.serviceConfig.ExecStart == svc.serviceConfig.ExecStart;
+assert !(offCfg.systemd.services ? box-watchdog);
+assert !(offCfg.systemd.timers ? box-watchdog);
+assert builtins.length (failedAssertions noWitnessCfg) == 1;
 
 # Negative assertions
 assert !evalBadThresholds.success;

@@ -235,6 +235,7 @@ non-empty, VM ids are non-empty and unique, and threshold keys are valid.
 | Option | Type | Default | Purpose |
 | --- | --- | --- | --- |
 | `nixvps.cnwd.enable` | bool | `false` | Enable the cnwd node self-recovery watchdog. |
+| `nixvps.cnwd.machineWatchers.<name>` | attrs of submodule | `{ }` | Further instances that watch single machines outside any cluster (`enable`, `package` >= 0.2.0, `user`, `home`, `machines`, `witnesses`, `thresholds`, `heartbeatUrl`, `heartbeatToken`, `extraEnvironment`, `extraPath`, timer options); unit, state directory and events file carry `<name>`. Independent of `enable`. |
 | `nixvps.cnwd.serviceName` | string | `"cnwd"` | Name of the systemd service, timer, and `StateDirectory`; override to preserve an existing unit name and state directory across migrations. |
 | `nixvps.cnwd.package` | package | no default (required when enabled) | Package providing the `cnwd` executable (caller-supplied). |
 | `nixvps.cnwd.cbrmPackage` | null or package | `null` | Optional package providing the `cbrm` panel CLI; added to unit `PATH` when set. |
